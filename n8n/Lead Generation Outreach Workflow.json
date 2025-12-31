@@ -1,0 +1,2230 @@
+{
+  "name": "Task",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -112
+      ],
+      "id": "d38cffe6-db9a-4eef-958f-29f6d746dc62",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ",
+          "mode": "list",
+          "cachedResultName": "E2M Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        704
+      ],
+      "id": "781e08fd-941c-4dae-a302-6cd2d2c7bfd8",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "vPWBB4Kkk3pvqDxX",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.email }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "87152f58-8d26-47d5-aaa5-1f576623e156"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Email Exist"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "348f6701-ed48-45d2-af27-a15a612f2b86",
+                    "leftValue": "={{ $json.orgWebsite }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Website Exist"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "50d87b09-518d-406f-9d20-e608799fdb18",
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Error Log"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        80,
+        688
+      ],
+      "id": "a497d709-d384-4487-85ba-86518fa0ca91",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        704
+      ],
+      "id": "5fbc4a0c-0a26-49f4-971d-407b33fd886c",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are an intelligent and helpful information summarizer."
+            },
+            {
+              "content": "=## Task\nYour task is to summarize the website information given to you in 2-4 sentences to generate personalization message\n\n## Instructions:\n- Make summary of 2-4 Sentence only.\n- Do not include unnecessary details.\n- Include details which can be used to personalize the message.\n- Tone: Human, Spartan and Laconic\n- Do not write like robot or AI\n- Summary should be copy-paste ready.\n- Write summary such that you're talking to the website business owner\n\n## JSON Output Format:\n{\n  \"Summary\":\"\"\n}"
+            },
+            {
+              "content": "=Input:\nWebsite Text Data\n{{ $json.text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        608
+      ],
+      "id": "99c96ddb-9f37-4a3e-ac91-5d619a2e447d",
+      "name": "Summary",
+      "retryOnFail": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "8CwmMCeyfC9DwDIs",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You're a intelligent, smart and helpful personalized outreach message writer. "
+            },
+            {
+              "content": "=## Task\nYou are provided a summary of potential lead's business, write a concise and clear personalized html email message ready to send.\nYou're writing in behalf of E2M Solutions which is a full-service white label digital agency that helps digital marketing agencies scale their business by providing comprehensive white label services including website design, web development, eCommerce stores, SEO, and content writing.\n\n## Instruction\n- Use easy wording such that an 8 year old can understand.\n- Keep it specific, concrete and human written\n- Do not add unnecessary and fluffy stuff\n- Tone: Human, spartan and laconic\n- Don't sound and write like robot\n- Talk in terms of their interest, do not talk what company provides, talk about how company can help them grow\n- Avoid being cheesy and corny\n- Only include personalized message in email body. No greet and outro and CTA in email body\n- IT should feel contextually relevant and human-written\n- Make sure its properly strucutres and in multiple sentences not in 1 paragraph, use 2 <br> tag to seperate lines\n\n## Example Email:\nHi Michael,\nI saw your ecommerce tools for Webflow and really liked how simple and accessible they look for entrepreneurs. \n\nMy team helps digital marketing agencies like you to build high-performing websites, ecommerce stores, and SEO-optimized content.\n\nWould you be open to a brief 10-minute discussion to explore how we could support your ongoing initiatives and contribute to your growth?\n\n## Output Format:\n{\n  \"SL\":\"\",\n  \"Email Body\":\"\",\n  \"CTA\":\"\"\n}"
+            },
+            {
+              "content": "=Input Summary:\n{{ $json.output[0].content[0].text.Summary }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        1504,
+        608
+      ],
+      "id": "71d72f71-2a10-4a62-b900-eccb79042280",
+      "name": "Personalized Outreach",
+      "credentials": {
+        "openAiApi": {
+          "id": "8CwmMCeyfC9DwDIs",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ",
+          "mode": "list",
+          "cachedResultName": "E2M Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "linkedinUrl": "={{ $('Google Sheets Trigger').item.json.linkedinUrl }}",
+            "Error Log": "No Email and Website Provided",
+            "Date": "={{ $today.format('dd-MM-yyyy') }}",
+            "Status": "Skipped"
+          },
+          "matchingColumns": [
+            "linkedinUrl"
+          ],
+          "schema": [
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lastName",
+              "displayName": "lastName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fullName",
+              "displayName": "fullName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedinUrl",
+              "displayName": "linkedinUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgName",
+              "displayName": "orgName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgDescription",
+              "displayName": "orgDescription",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgLinkedinUrl",
+              "displayName": "orgLinkedinUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgSize",
+              "displayName": "orgSize",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgState",
+              "displayName": "orgState",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgWebsite",
+              "displayName": "orgWebsite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "position",
+              "displayName": "position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seniority",
+              "displayName": "seniority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Domain Name",
+              "displayName": "Domain Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SL",
+              "displayName": "SL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Personalized Message",
+              "displayName": "Personalized Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error Log",
+              "displayName": "Error Log",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        896
+      ],
+      "id": "9a62a2e7-68ff-4135-83c2-71205daef4bc",
+      "name": "Log Error",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wnnUFtNRif0Y0g2s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "actorId": {
+          "__rl": true,
+          "value": "kVYdvNOefemtiDXO5",
+          "mode": "id"
+        },
+        "customBody": "={\n  \"personTitle\": [\n    \"CEO\",\n    \"Founder\",\n    \"Co-Founder\"\n  ],\n  \"seniority\": [\n    \"Founder\"\n  ],\n  \"companyIndustry\": [\n    \"Marketing & Advertising\"\n  ],\n  \"companyEmployeeSize\": [\n    \"11 - 50\",\n    \"51 - 200\",\n    \"201 - 500\"\n  ],\n  \"companyKeyword\": [\n    \"Digital marketing\",\n    \"Marketing\"\n  ],\n  \"hasEmail\": true,\n  \"totalResults\": 150\n}",
+        "timeout": {}
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        208,
+        -16
+      ],
+      "id": "10ef9889-970d-465e-9f9c-607daca583b7",
+      "name": "Scrape Leads",
+      "credentials": {
+        "apifyApi": {
+          "id": "gdz2bS6DAi9V46uT",
+          "name": "Apify account Default"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Datasets",
+        "datasetId": "=YUpJ2T6ql3dsIreiC",
+        "offset": {},
+        "limit": 100
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -16
+      ],
+      "id": "4701a3cc-11bd-4386-a6b9-9aeec941e757",
+      "name": "Fetch Scraped Leads",
+      "credentials": {
+        "apifyApi": {
+          "id": "gdz2bS6DAi9V46uT",
+          "name": "Apify account Default"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ",
+          "mode": "list",
+          "cachedResultName": "E2M Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "city": "={{ $json.city }}",
+            "country": "={{ $json.country }}",
+            "firstName": "={{ $json.firstName }}",
+            "lastName": "={{ $json.lastName }}",
+            "fullName": "={{ $json.fullName }}",
+            "linkedinUrl": "={{ $json.linkedinUrl }}",
+            "email": "={{ $json.email }}",
+            "orgDescription": "={{ $json.orgDescription }}",
+            "orgLinkedinUrl": "={{ $json.orgLinkedinUrl }}",
+            "orgName": "={{ $json.orgName }}",
+            "orgSize": "={{ $json.orgSize }}",
+            "orgState": "={{ $json.orgState }}",
+            "orgWebsite": "={{ $json.orgWebsite }}",
+            "phone": "={{ $json.phone }}",
+            "position": "={{ $json.position }}",
+            "seniority": "={{ $json.seniority }}",
+            "state": "={{ $json.state }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lastName",
+              "displayName": "lastName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fullName",
+              "displayName": "fullName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedinUrl",
+              "displayName": "linkedinUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgName",
+              "displayName": "orgName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgDescription",
+              "displayName": "orgDescription",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgLinkedinUrl",
+              "displayName": "orgLinkedinUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgSize",
+              "displayName": "orgSize",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgState",
+              "displayName": "orgState",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgWebsite",
+              "displayName": "orgWebsite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "position",
+              "displayName": "position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seniority",
+              "displayName": "seniority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        -16
+      ],
+      "id": "cbf0de09-cd2d-4a10-ba86-84e8479fbb73",
+      "name": "Add Lead Data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wnnUFtNRif0Y0g2s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7a98d502-9e3c-4627-8d29-b33191ae74d1",
+              "name": "url",
+              "value": "={{ $json.email.extractDomain() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        368,
+        544
+      ],
+      "id": "4f932031-532b-4bf0-beda-52b6b8164d01",
+      "name": "Extract From Email "
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9b7f05be-2f42-4ff7-bc22-c12ac3416e2d",
+              "name": "url",
+              "value": "={{ $json.orgWebsite.extractDomain() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        368,
+        720
+      ],
+      "id": "75a20442-d328-41cc-b6f6-8500dca0555f",
+      "name": "Extract From Website"
+    },
+    {
+      "parameters": {
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "value": "vFDBqKNXeGllTgOLz",
+          "mode": "id"
+        },
+        "customBody": "={\n  \"startUrls\": [\n    \"{{ $json.url }}\"\n  ]\n}",
+        "timeout": {}
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        688,
+        608
+      ],
+      "id": "69f0f76a-dcbe-4b5e-9eea-8d41daa02334",
+      "name": "Scrape Website Text",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "apifyApi": {
+          "id": "gdz2bS6DAi9V46uT",
+          "name": "Apify account Default"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Datasets",
+        "datasetId": "={{ $json.defaultDatasetId }}",
+        "offset": {}
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        912,
+        608
+      ],
+      "id": "eb216885-9939-4822-ad4b-6b5533d95261",
+      "name": "Fetch Scraped Data",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "apifyApi": {
+          "id": "gdz2bS6DAi9V46uT",
+          "name": "Apify account Default"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ",
+          "mode": "list",
+          "cachedResultName": "E2M Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "linkedinUrl": "={{ $('Google Sheets Trigger').item.json.linkedinUrl }}",
+            "Personalized Message": "={{ $json.html }}",
+            "SL": "={{ $('Personalized Outreach').item.json.output[0].content[0].text.SL }}",
+            "Summary": "={{ $('Summary').item.json.output[0].content[0].text.Summary }}",
+            "Date": "={{ $today.format('dd-MM-yyyy') }}",
+            "Status": "Completed"
+          },
+          "matchingColumns": [
+            "linkedinUrl"
+          ],
+          "schema": [
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lastName",
+              "displayName": "lastName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fullName",
+              "displayName": "fullName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedinUrl",
+              "displayName": "linkedinUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgName",
+              "displayName": "orgName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgDescription",
+              "displayName": "orgDescription",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgLinkedinUrl",
+              "displayName": "orgLinkedinUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgSize",
+              "displayName": "orgSize",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgState",
+              "displayName": "orgState",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "orgWebsite",
+              "displayName": "orgWebsite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "position",
+              "displayName": "position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seniority",
+              "displayName": "seniority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Domain Name",
+              "displayName": "Domain Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SL",
+              "displayName": "SL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Personalized Message",
+              "displayName": "Personalized Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error Log",
+              "displayName": "Error Log",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2176,
+        608
+      ],
+      "id": "9de373ea-4f34-4426-a1d1-20483b3f0ba4",
+      "name": "Add Data to Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wnnUFtNRif0Y0g2s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "43fc4be7-bb7d-4d97-8609-5c57e0858631",
+              "leftValue": "={{ $json.orgSize.toString() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "1b8dc001-57b9-4e85-9d2e-d47a507b8b24",
+              "leftValue": "={{ $json.orgSize }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        -16
+      ],
+      "id": "79fdfd35-8a77-425d-ad22-83eacef89561",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "content": "## Trigger\n- Manually Clicking to Start Lead Scrapping\n\n- Scheduled Trigger (Weekly) can be used to Trigger automatically at specific Time\n",
+        "height": 512,
+        "width": 336,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        -272
+      ],
+      "id": "bae9aeb4-5a1c-4895-b46a-cc106b166997",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Apify Lead Scraping\n- Scraping leads from Apollo using Apify Lead Scraper\n- Fetching Dataset when Scraping is finished.\n  ",
+        "height": 416,
+        "width": 416,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -208
+      ],
+      "id": "8673cc6f-3268-4e15-97a8-c445d148ed84",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Filter and Add Data\n- Filter by Organization Size which are 10+\n- Adding Data to Google Sheet.",
+        "height": 416,
+        "width": 416,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        608,
+        -208
+      ],
+      "id": "d20a310e-10b5-4b84-9d35-0bb8eb1d8b3b",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Trigger\n- Trigger workflow when new rows are added.\n",
+        "height": 384,
+        "width": 288,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        560
+      ],
+      "id": "0b1b7b7d-38c0-43d2-8033-6970806ee404",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Scrape Website Text\n- **Input**: URL\n- Using Apify actor to scrape website homepage.\n- Fetching Data once actor completed execution.\n- On Fail it will retry 3 time in interval of 30 Seconds.",
+        "height": 400,
+        "width": 480,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        448
+      ],
+      "id": "a9111953-d4d8-4186-9b5c-81b734765d26",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## Website Summary\n- **Input**: Scraped Data\n- Generates 2-4 sentence website summary  for effective outreach generation.\n- **Output**: Short Summary",
+        "height": 400,
+        "width": 336,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        448
+      ],
+      "id": "826a4e85-2b3f-436b-9d78-eb8814919e5e",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## Personalized Outreach Message Creation\n- **Input**: Summary from previous Output\n- Generates personalized outreach message that can be used in html email template. \n- **Output** : Subject Line, Email Body, and CTA",
+        "height": 416,
+        "width": 368,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        432
+      ],
+      "id": "71fdbde6-60b0-4c04-be71-8123fb5ae002",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "## HTML EMAIL Template\n- Using Email body and CTA to add text in HTML template\n- **Output**: HTML Email Body\n",
+        "height": 416,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1856,
+        432
+      ],
+      "id": "ce4f5873-9a22-4695-bd23-462e09532002",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## Adding Data to Excel Sheet\n- Summary, Subject line and Email to Sheet\n",
+        "height": 416,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2112,
+        432
+      ],
+      "id": "5ff32c3b-ca7b-437b-abad-0c7ce2853f1c",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "html": "<!doctype html>\n<html>\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n  <style>\n    body { font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial; margin:0; padding:24px; color:#0f172a; background:#f7fafc; }\n    .card { max-width:640px; margin:0 auto; background:#ffffff; border-radius:12px; box-shadow:0 6px 24px rgba(15,23,42,0.06); padding:22px; }\n    h1 { font-size:18px; margin:0 0 10px; color:#0b2545; }\n    p { margin:0 0 12px; line-height:1.45; color:#334155; font-size:15px; }\n    .muted { color:#64748b; font-size:13px; }\n    .btn { display:inline-block; padding:10px 16px; border-radius:8px; text-decoration:none; font-weight:600; background:#0b6efd; color:#fff; margin-top:12px; }\n    .footer { margin-top:18px; font-size:13px; color:#94a3b8; }\n    .logo { width:36px; height:36px; border-radius:6px; background:#eef2ff; display:inline-flex; align-items:center; justify-content:center; margin-right:10px; font-weight:700; color:#0b6efd; }\n    .row { display:flex; align-items:center; margin-bottom:14px; }\n  </style>\n</head>\n<body>\n  <div class=\"card\" role=\"article\" aria-label=\"Outreach email\">\n    <div class=\"row\">\n      <!-- <div class=\"logo\">E2M</div> -->\n      <div>\n        <div class=\"muted\">Quick note for</div>\n        <h1>{{ $('Google Sheets Trigger').item.json.firstName }}</h1>\n      </div>\n    </div>\n\n    <p>Hi {{ $('Google Sheets Trigger').item.json.firstName }} 👋</p>\n\n    <span>{{ $json.output[0].content[0].text['Email Body']}}</span>\n    <span>{{ $json.output[0].content[0].text.CTA }}</span>\n\n    <div>\n      <a class=\"btn\" href=\"{{cta_url}}\" target=\"_blank\" rel=\"noopener\">Book a Call</a>\n    </div>\n\n    <div class=\"footer\">E2M Team<br><span class=\"muted\">If not relevant, reply \"no\" and I’ll stop.</span></div>\n  </div>\n</body>\n</html>\n"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        608
+      ],
+      "id": "fcb585fe-626a-4f11-873d-67dd2c52c50a",
+      "name": "HTML Email Template ",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "content": "## Selecting Domain Extraction Type \n1. If Email Exist -> Extract Domain name from email\n2. If Website Exist -> Extract Domain name from websit\n3. If both empty add Error log in sheet and skip the lead",
+        "height": 608,
+        "width": 592,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        448
+      ],
+      "id": "7bdd038c-42b7-4699-b719-505b27937f51",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -96,
+        80
+      ],
+      "id": "479d70b9-fd1f-49fc-8fd6-a12642b22934",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "content": "### Assets\n- Google Sheet\n\n### APIs\n- Apify\n- OpenAI\n- Google Cloud Platform\n\n### Avg. Execution Time:\nWorkflow 1: 20 seconds Per 100 Leads\nWorkflow 2:  1 Min 10 Se Per 5 Leads",
+        "height": 336,
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -832,
+        112
+      ],
+      "id": "56bedfc6-bd43-48b9-9a8c-44f424511e9c",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "url": "https://api.scraperapi.com",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "0238fa3e1196c706f82956d3356674d1"
+            },
+            {
+              "name": "url",
+              "value": "=https://{{ $json.url }}/"
+            },
+            {
+              "name": "output_format",
+              "value": "text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1232,
+        992
+      ],
+      "id": "b47632d2-cf84-4362-aa5d-28cc2edf85dc",
+      "name": "Scraper API"
+    },
+    {
+      "parameters": {
+        "content": "## Scraper API\n- Alternative of Apify Scraper",
+        "height": 256,
+        "width": 208
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        896
+      ],
+      "id": "2e0ea462-ec5c-4675-a08d-7a25d55f3cdb",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        672,
+        896
+      ],
+      "id": "db500c2e-06b4-4926-b627-0cf2acfbb741",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        608
+      ],
+      "id": "3f162c8f-f0f3-4ab2-86e2-d0623a6041c0",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ",
+          "mode": "list",
+          "cachedResultName": "E2M Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Date",
+              "lookupValue": "={{ $today.format('dd-MM-yyyy') }}"
+            },
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Completed"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        1280
+      ],
+      "id": "cd8a461c-cfe6-44ed-9245-755b2aa08049",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wnnUFtNRif0Y0g2s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 17
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -528,
+        1360
+      ],
+      "id": "1f88e574-7b76-4eec-ba94-814f3bb9da9a",
+      "name": "Summary Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ",
+          "mode": "list",
+          "cachedResultName": "E2M Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Date",
+              "lookupValue": "={{ $today.format('dd-MM-yyyy') }}"
+            },
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Skipped"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        1472
+      ],
+      "id": "f7215976-2dc4-415a-ad60-d44ac46a6d86",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wnnUFtNRif0Y0g2s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        208,
+        1472
+      ],
+      "id": "b10fd41b-d152-4c6c-9d3b-1516ca705d57",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        208,
+        1280
+      ],
+      "id": "2823e872-c05f-4b89-9d51-fd741781bacd",
+      "name": "Completed"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ",
+          "mode": "list",
+          "cachedResultName": "E2M Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 954037471,
+          "mode": "list",
+          "cachedResultName": "Summary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit#gid=954037471"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Time": "={{ $today.format('dd-MM-yyyy') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Leads Processed",
+              "displayName": "Leads Processed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Completed",
+              "displayName": "Completed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skipped",
+              "displayName": "Skipped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -272,
+        1360
+      ],
+      "id": "08c66251-ef65-41b6-a222-2fd93ec8092f",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wnnUFtNRif0Y0g2s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ",
+          "mode": "list",
+          "cachedResultName": "E2M Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 954037471,
+          "mode": "list",
+          "cachedResultName": "Summary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit#gid=954037471"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Time": "={{ $today.format('dd-MM-yyyy') }}",
+            "Completed": "={{ $json.data.length }}"
+          },
+          "matchingColumns": [
+            "Time"
+          ],
+          "schema": [
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Leads Processed",
+              "displayName": "Leads Processed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Completed",
+              "displayName": "Completed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skipped",
+              "displayName": "Skipped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        1280
+      ],
+      "id": "bfc8419b-d154-4718-9e1b-8013d158943a",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wnnUFtNRif0Y0g2s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ",
+          "mode": "list",
+          "cachedResultName": "E2M Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 954037471,
+          "mode": "list",
+          "cachedResultName": "Summary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1P41bten8rqqQIDRna95gCJKiIXM0cuPMWkPiT4iBLrQ/edit#gid=954037471"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Time": "={{ $today.format('dd-MM-yyyy') }}",
+            "Skipped": "={{ $json.data.length }}"
+          },
+          "matchingColumns": [
+            "Time"
+          ],
+          "schema": [
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Leads Processed",
+              "displayName": "Leads Processed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Completed",
+              "displayName": "Completed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Skipped",
+              "displayName": "Skipped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        1472
+      ],
+      "id": "19f331b8-9229-438e-8618-2df24ad82bb8",
+      "name": "Append or update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wnnUFtNRif0Y0g2s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        624,
+        1376
+      ],
+      "id": "2eb0ec5c-68fd-46f0-82d8-f47a41d9a1f2",
+      "name": "No Operation, do nothing2"
+    },
+    {
+      "parameters": {
+        "content": "### Schedule Trigger at 5PM\n\n",
+        "height": 272,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        1248
+      ],
+      "id": "a07a8401-32f6-4cad-8880-290f120de8ad",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "### Create  Summary Row\n",
+        "height": 272,
+        "width": 208,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        1248
+      ],
+      "id": "baf291cc-7067-4bab-935a-e9b54fc176d1",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "## Count and Update Row\n1. Count Completed Leads\n2. Count Skipped Leads\n3. Update Rows",
+        "height": 496,
+        "width": 688,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        1152
+      ],
+      "id": "777c5141-334a-468d-b7c8-dff98b86792c",
+      "name": "Sticky Note14"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Scrape Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Extract From Email ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract From Website",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary": {
+      "main": [
+        [
+          {
+            "node": "Personalized Outreach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personalized Outreach": {
+      "main": [
+        [
+          {
+            "node": "HTML Email Template ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Leads": {
+      "main": [
+        [
+          {
+            "node": "Fetch Scraped Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Scraped Leads": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract From Email ": {
+      "main": [
+        [
+          {
+            "node": "Scrape Website Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract From Website": {
+      "main": [
+        [
+          {
+            "node": "Scrape Website Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Website Text": {
+      "main": [
+        [
+          {
+            "node": "Fetch Scraped Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Scraped Data": {
+      "main": [
+        [
+          {
+            "node": "Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Data to Sheet": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Add Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML Email Template ": {
+      "main": [
+        [
+          {
+            "node": "Add Data to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Scrape Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary Trigger": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Completed": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "aac7a93d-3e36-4b51-adc0-45ea674cf6a5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "38127e08003524187bf03489efe2972b1b08413d8ebc0284d60accafaa06ab54"
+  },
+  "id": "SPJWXyGcAUrfYGEq",
+  "tags": []
+}

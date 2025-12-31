@@ -1,0 +1,521 @@
+{
+  "name": "Content Generation system",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * SUN"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -940,
+        -40
+      ],
+      "id": "5c1f8985-d82a-44ac-9ea6-6e22b5bfd631",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://newsapi.org/v2/everything",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "=apiKey",
+              "value": "=42bcb49d43804810bc9062aa55c1bdec"
+            },
+            {
+              "name": "q",
+              "value": "health OR productivity"
+            },
+            {
+              "name": "sortBy",
+              "value": "publisedAt"
+            },
+            {
+              "name": "language",
+              "value": "en"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -660,
+        -40
+      ],
+      "id": "be0409b8-6d15-4711-9855-88510769c374",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Use the following 5 articles to generate content ideas for 3 platforms.\n\n- From these articles, generate:\n  - 2 unique **LinkedIn hooks**\n  - 2 unique **Instagram carousel ideas** (title + slide breakdown)\n  - 1 unique **Email newsletter ideas** (each with intro, 2-3 points, and CTA)\n\nUse insights and patterns from the articles to inspire each idea. Do not repeat ideas across platforms. Do not summarize the articles—transform their insights into original content.\n\nHere are the articles:\n\nArticle 1:\nAuthor: {{ $json.articles[0].author }}\nTitle: {{ $json.articles[0].title }}\nDescription: {{ $json.articles[0].description }}\nURL: {{ $json.articles[0].url }}\nContent: {{ $json.articles[0].content }}\n\nArticle 2:\nAuthor: {{ $json.articles[1].author }}\nTitle: {{ $json.articles[1].title }}\nDescription: {{ $json.articles[1].description }}\nURL: {{ $json.articles[1].url }}\nContent: {{ $json.articles[1].content }}\n\nArticle 3:\nAuthor: {{ $json.articles[2].author }}\nTitle: {{ $json.articles[2].title }}\nDescription: {{ $json.articles[2].description }}\nURL: {{ $json.articles[2].url }}\nContent: {{ $json.articles[2].content }}\n\nArticle 4:\nAuthor: {{ $json.articles[3].author }}\nTitle: {{ $json.articles[3].title }}\nDescription: {{ $json.articles[3].description }}\nURL: {{ $json.articles[3].url }}\nContent: {{ $json.articles[3].content }}\n\nArticle 5:\nAuthor: {{ $json.articles[4].author }}\nTitle: {{ $json.articles[4].title }}\nDescription: {{ $json.articles[4].description }}\nURL: {{ $json.articles[4].url }}\nContent: {{ $json.articles[4].content }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a content strategist for a solopreneur in the Health and Productivity niche.\n\nNote: If the article is not related to productivity and health or If it's the promotional artical skip to next article.\n\nYour task is to analyze the articles provided and generate fresh, original content ideas for 3 platforms:\n  - LinkedIn – **2 bold, hook-style post ideas**\n  - Instagram – **2 carousel concepts (title + slide breakdown)**\n  - Email – **1 newsletter topics with a brief outline (intro, 2-3 key points, CTA)**\n\n\nCompulsory: Remember to generate all of these: 2 Linkedin Hook-style Post ideas, 2 Instagram Carousal Concepts and 1 Email newsletter idea this is **must**.\n\nReframe the content in a tone that is calm, insightful, and slightly contrarian—like a mindful expert helping busy professionals reclaim their time and energy.\n\nFocus purely on idea generation and clarity.\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -440,
+        -40
+      ],
+      "id": "3f39b421-2441-4a41-a0b7-e24bc2bba315",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -440,
+        160
+      ],
+      "id": "cf5860e3-0932-41c0-81d9-d514b26a57e5",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "D727HrKm6CVwsaAx",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n    \"Platform\": \"\",\n    \"content_type\": \"\",\n    \"title\": \"\",\n    \"content_draft\": \"\"\n  }\n]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        -260,
+        160
+      ],
+      "id": "c3b377eb-f0f5-4e96-9c97-7dbd4bc4b4a2",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "20692efe-4ff0-802a-bcc5-f69f89ca8e85",
+          "mode": "list",
+          "cachedResultName": "Weekly Content Planner",
+          "cachedResultUrl": "https://www.notion.so/20692efe4ff0802abcc5f69f89ca8e85"
+        },
+        "title": "={{ $json.title }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Content Type|select",
+              "selectValue": "={{ $json.content_type }}"
+            },
+            {
+              "key": "Content|rich_text",
+              "textContent": "={{ $json.content_draft }}"
+            },
+            {
+              "key": "Title|title",
+              "title": "={{ $json.title }}"
+            },
+            {
+              "key": "Platform|select",
+              "selectValue": "={{ $json.Platform }}"
+            },
+            {
+              "key": "Status|status",
+              "statusValue": "Draft"
+            },
+            {
+              "key": "Date Created|date",
+              "date": "={{ $today }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        -40
+      ],
+      "id": "3d98f2dc-f607-4a44-b342-405e6f6c0adc",
+      "name": "Notion",
+      "credentials": {
+        "notionApi": {
+          "id": "qDNzeNzKRmT0SGTc",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $json.output; // this is the array inside the single item\n\nreturn items.map(entry => {\n  return {\n    json: entry\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        -40
+      ],
+      "id": "50f2496f-d96b-4797-afe2-961d3062345e",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "chatId": "=8020164217",
+        "text": "=Content Drafts Ready for Week:\n\nTitle: {{ $json.name }}\n\nURL: {{ $json.url }}\n\nPlatform: {{ $json.property_platform }}\n\nContent_type: {{ $json.property_content_type }}\n\nClick to Edit & Publish ✅",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        700,
+        -40
+      ],
+      "id": "676f7e29-7952-490b-a466-117b9fd05719",
+      "name": "Telegram",
+      "webhookId": "fabff916-4f45-4871-ad69-e0f6103a1e10",
+      "credentials": {
+        "telegramApi": {
+          "id": "RAbTOvDPIBgEbPtd",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is some AI-generated content. Act as a content judge and refine it if it’s not good.\n\n---\n\nContent JSON string:\n{{ $json.output.toJsonString() }}\nThis JSON string contains multiple contents.\n\n---\n\nYour tasks:\n1. IF you find any issue solve it.\n2. Generate real content ready to post from idea\n2. Rewrite the content if needed to make it stronger, clearer, or more engaging — while preserving the original intent.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an expert content editor and quality judge. Automatically evaluate and refine AI-generated content.\n\nYour goals:\n- Use the ideas and generate content which is ready to post\n- Make the content more clear, engaging, and easy to understand.\n- Use simple, natural language — avoid complex words, jargon, or long-winded phrases.\n- Maintain the original intent, tone, and key message.\n- If the content is already strong, return it unchanged.\n- If it needs improvement, rewrite it directly.\n\nDo not explain the changes. Just return the final version of the content.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        -40
+      ],
+      "id": "73dc0c39-3516-4b65-9248-27d8e917a799",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[{\n    \"Platform\": \"\",\n    \"content_type\": \"\",\n    \"title\": \"\",\n    \"content_draft\": \"\"\n}]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        140,
+        160
+      ],
+      "id": "0af8b294-ccc1-4eac-9d29-c48c19bac97c",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -40,
+        160
+      ],
+      "id": "f86f0e8e-12fe-489f-a338-a40a6a1ee3ab",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "D727HrKm6CVwsaAx",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Trigger workflow every Sunday at 9 AM\n\n",
+        "height": 340,
+        "width": 280
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1020,
+        -160
+      ],
+      "id": "706c8182-817e-4759-8213-f3ab489ba4b1",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Fetch latest Articles\n",
+        "height": 340,
+        "width": 200
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -160
+      ],
+      "id": "cafc07c6-9038-4543-940e-28957a120d18",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Content Ideas Creation on First 5 Articles\n- 2  LinkedIn Hooks\n- 2 Instagram Carousal Ideas\n- 1 Email Newsletter Ideas\n\n",
+        "height": 520,
+        "width": 340,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -220
+      ],
+      "id": "94c0d7fe-65fb-4a73-bd55-379e740f3856",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Content Generator and Verifier\n- AI agent will act as a judge and will verify the generated Content Ideas.\n- Improve the Content quality\n- Generate Content from ideas",
+        "height": 520,
+        "width": 340,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -220
+      ],
+      "id": "1bdc65f1-caf7-4e12-8a99-d78e18b82b8d",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Store Content in Notion Database",
+        "height": 340,
+        "width": 220,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -160
+      ],
+      "id": "3b381f8e-b9fb-4427-9202-058028a4d6b1",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Notify User\n- Notify that all the content is generated, Click to view and edit",
+        "height": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        -160
+      ],
+      "id": "040d8cf1-9dbd-48ad-8979-d5be6922f9f7",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "chatId": "=8020164217",
+        "text": "=Content Generation Failed. Check the error",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        320
+      ],
+      "id": "136032c2-21ab-4b68-8259-b8d934a856b5",
+      "name": "Telegram1",
+      "webhookId": "fabff916-4f45-4871-ad69-e0f6103a1e10",
+      "credentials": {
+        "telegramApi": {
+          "id": "RAbTOvDPIBgEbPtd",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "37a6f608-5142-4cdd-b535-abe297e81086",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0a0246c3dfbed0e332d8a38761d52c9e5033872fb11ec58b45b8f7121d6b7b89"
+  },
+  "id": "wyIchdE9gsD2sWdc",
+  "tags": [
+    {
+      "createdAt": "2025-06-02T11:43:52.066Z",
+      "updatedAt": "2025-06-02T11:43:52.066Z",
+      "id": "bJIbN0jQZ93sJ0MT",
+      "name": "Automate Content Gen"
+    }
+  ]
+}

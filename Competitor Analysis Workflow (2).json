@@ -1,0 +1,1447 @@
+{
+  "name": "Task-3-Competitor Analysis Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Competitor Analysis Data",
+        "formDescription": "Provide company website or name to generate detailed competitor analysis Report.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Competitor Name",
+              "placeholder": "Google"
+            },
+            {
+              "fieldLabel": "Competitor Webiste",
+              "placeholder": "https://www.google.com"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Generate Report"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -1760,
+        -128
+      ],
+      "id": "1bc06251-3b48-47c0-b5b2-255322e84faa",
+      "name": "On form submission",
+      "webhookId": "50f5a40c-1e07-4b27-9f9c-cbfc4d6bd271",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "actorId": {
+          "__rl": true,
+          "value": "aYG0l9s7dbB7j3gbS",
+          "mode": "id"
+        },
+        "customBody": "={\n  \"aggressivePrune\": false,\n  \"blockMedia\": false,\n  \"clickElementsCssSelector\": \"[aria-expanded=\\\"false\\\"]\",\n  \"clientSideMinChangePercentage\": 15,\n  \"crawlerType\": \"playwright:adaptive\",\n  \"debugLog\": false,\n  \"debugMode\": false,\n  \"expandIframes\": true,\n  \"ignoreCanonicalUrl\": false,\n  \"ignoreHttpsErrors\": false,\n  \"keepUrlFragments\": false,\n  \"proxyConfiguration\": {\n    \"useApifyProxy\": true\n  },\n  \"readableTextCharThreshold\": 100,\n  \"removeCookieWarnings\": true,\n  \"removeElementsCssSelector\": \"nav, footer, script, style, noscript, svg, img[src^='data:'],[role=\\\"alert\\\"],[role=\\\"banner\\\"],[role=\\\"dialog\\\"],[role=\\\"alertdialog\\\"],[role=\\\"region\\\"][aria-label*=\\\"skip\\\" i],[aria-modal=\\\"true\\\"]\",\n  \"renderingTypeDetectionPercentage\": 10,\n  \"respectRobotsTxtFile\": true,\n  \"saveFiles\": false,\n  \"saveHtml\": false,\n  \"saveHtmlAsFile\": false,\n  \"saveMarkdown\": true,\n  \"saveScreenshots\": false,\n  \"storeSkippedUrls\": false,\n  \"useSitemaps\": false,\n  \"maxCrawlDepth\": 0,\n  \"globs\": [],\n  \"pseudoUrls\": [],\n  \"startUrls\": {{ $json.startUrls.toJsonString() }}\n}\n",
+        "timeout": {},
+        "memory": 8192
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        -1760,
+        -816
+      ],
+      "id": "2cc10394-f5d6-45f4-b176-db0c64bfce06",
+      "name": "Run an Actor",
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "credentials": {
+        "apifyApi": {
+          "id": "gdz2bS6DAi9V46uT",
+          "name": "Apify account Default"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Datasets",
+        "datasetId": "={{ $json.defaultDatasetId }}",
+        "offset": {}
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        -1536,
+        -816
+      ],
+      "id": "1bdd6891-35f4-4ed4-a33d-7d05aa505d3d",
+      "name": "Get dataset items",
+      "credentials": {
+        "apifyApi": {
+          "id": "gdz2bS6DAi9V46uT",
+          "name": "Apify account Default"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f99ebbfa-1633-4eaf-af34-6ba66e06826e",
+              "name": "Organic Results",
+              "value": "={{ $json.organic_results }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1760,
+        160
+      ],
+      "id": "75a17953-5a83-44db-9e68-ebd3be664820",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "// N8N Code Node - HTML Content Parser & Structurer\n// Pure JavaScript - No external libraries needed\n// Works with n8n built-in code node\n// --- START: CORRECTED CODE ---\n// Use optional chaining (?) to safely access the property.\n// Adjust the path based on your actual n8n input structure.\nconst html = $input.first().json.data; \n// Check if html is valid. If not, throw a clear error.\nif (!html || typeof html !== 'string') {\n  throw new Error(\n    \"Input data is missing or invalid. Expected a string at '$input.first().json.html'. \" +\n    \"Please check the output of the previous n8n node and adjust line 5 of this code.\"\n  );\n}\n// --- END: CORRECTED CODE ---\n// Helper function to clean text\nfunction cleanText(text) {\n  if (!text) return '';\n  return text\n    .replace(/<script\\b[^<]*(?:(?!<\\/script>)<[^<]*)*<\\/script>/gi, '') // Remove scripts\n    .replace(/<style\\b[^<]*(?:(?!<\\/style>)<[^<]*)*<\\/style>/gi, '') // Remove styles\n    .replace(/<[^>]+>/g, ' ') // Remove HTML tags\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&amp;/g, '&')\n    .replace(/&lt;/g, '<')\n    .replace(/&gt;/g, '>')\n    .replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\")\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n// Helper to extract attribute value\nfunction getAttr(element, attrName) {\n  if (!element) return null;\n  const regex = new RegExp(`${attrName}=[\"']([^\"']+)[\"']`, 'i');\n  const match = element.match(regex);\n  return match ? match[1] : null;\n}\n// Helper to extract content between tags\nfunction getTagContent(tagName, htmlContent, includeInner = false) {\n  const regex = new RegExp(`<${tagName}[^>]*>(.*?)<\\/${tagName}>`, 'gis');\n  const matches = [];\n  let match;\n  while ((match = regex.exec(htmlContent)) !== null) {\n    matches.push({\n      full: match[0],\n      content: match[1]\n    });\n  }\n  return matches;\n}\n// Extract Meta Information\nconst metaInfo = {\n  title: '',\n  description: '',\n  keywords: '',\n  author: '',\n  ogTitle: '',\n  ogDescription: '',\n  ogImage: '',\n  ogUrl: '',\n  canonical: '',\n  robots: '',\n  viewport: '',\n};\n// Extract title\nconst titleMatch = html.match(/<title[^>]*>(.*?)<\\/title>/is);\nif (titleMatch) metaInfo.title = cleanText(titleMatch[1]);\n// Extract meta tags\nconst metaRegex = /<meta\\s+([^>]+)>/gi;\nconst allMetaTags = [];\nlet metaMatch;\nwhile ((metaMatch = metaRegex.exec(html)) !== null) {\n  const metaTag = metaMatch[1];\n  if (!metaTag) continue;\n  \n  const name = getAttr(metaTag, 'name') || getAttr(metaTag, 'property') || '';\n  const content = getAttr(metaTag, 'content') || '';\n  \n  if (name && content) {\n    allMetaTags.push({ name, content });\n    \n    // Map to metaInfo\n    if (name === 'description') metaInfo.description = content;\n    if (name === 'keywords') metaInfo.keywords = content;\n    if (name === 'author') metaInfo.author = content;\n    if (name === 'og:title') metaInfo.ogTitle = content;\n    if (name === 'og:description') metaInfo.ogDescription = content;\n    if (name === 'og:image') metaInfo.ogImage = content;\n    if (name === 'og:url') metaInfo.ogUrl = content;\n    if (name === 'robots') metaInfo.robots = content;\n    if (name === 'viewport') metaInfo.viewport = content;\n  }\n}\n// Extract canonical\nconst canonicalMatch = html.match(/<link[^>]*rel=[\"']canonical[\"'][^>]*>/i);\nif (canonicalMatch) {\n  metaInfo.canonical = getAttr(canonicalMatch[0], 'href') || '';\n}\n// Extract Headings (H1-H6)\nconst headings = {\n  h1: [],\n  h2: [],\n  h3: [],\n  h4: [],\n  h5: [],\n  h6: []\n};\nfor (let i = 1; i <= 6; i++) {\n  const hRegex = new RegExp(`<h${i}([^>]*)>(.*?)<\\/h${i}>`, 'gis');\n  let hMatch;\n  while ((hMatch = hRegex.exec(html)) !== null) {\n    const text = cleanText(hMatch[2]);\n    if (text) {\n      headings[`h${i}`].push({\n        text: text,\n        id: getAttr(hMatch[1], 'id'),\n        class: getAttr(hMatch[1], 'class')\n      });\n    }\n  }\n}\n// Extract Paragraphs\nconst paragraphs = [];\nconst pRegex = /<p([^>]*)>(.*?)<\\/p>/gis;\nlet pMatch;\nwhile ((pMatch = pRegex.exec(html)) !== null) {\n  const text = cleanText(pMatch[2]);\n  if (text && text.length > 10) {\n    paragraphs.push({\n      text: text,\n      wordCount: text.split(' ').filter(w => w).length,\n      class: getAttr(pMatch[1], 'class')\n    });\n  }\n}\n// Extract Lists\nconst lists = {\n  unordered: [],\n  ordered: []\n};\n// Unordered lists\nconst ulRegex = /<ul[^>]*>(.*?)<\\/ul>/gis;\nlet ulMatch;\nwhile ((ulMatch = ulRegex.exec(html)) !== null) {\n  const items = [];\n  const liRegex = /<li[^>]*>(.*?)<\\/li>/gis;\n  let liMatch;\n  while ((liMatch = liRegex.exec(ulMatch[1])) !== null) {\n    const text = cleanText(liMatch[1]);\n    if (text) items.push(text);\n  }\n  if (items.length > 0) lists.unordered.push({ items });\n}\n// Ordered lists\nconst olRegex = /<ol[^>]*>(.*?)<\\/ol>/gis;\nlet olMatch;\nwhile ((olMatch = olRegex.exec(html)) !== null) {\n  const items = [];\n  const liRegex = /<li[^>]*>(.*?)<\\/li>/gis;\n  let liMatch;\n  while ((liMatch = liRegex.exec(olMatch[1])) !== null) {\n    const text = cleanText(liMatch[1]);\n    if (text) items.push(text);\n  }\n  if (items.length > 0) lists.ordered.push({ items });\n}\n// Extract Links\nconst links = [];\nconst aRegex = /<a\\s+([^>]*href=[\"']([^\"']+)[\"'][^>]*)>(.*?)<\\/a>/gis;\nlet aMatch;\nwhile ((aMatch = aRegex.exec(html)) !== null) {\n  const attrs = aMatch[1];\n  const href = aMatch[2];\n  const text = cleanText(aMatch[3]);\n  \n  links.push({\n    url: href,\n    text: text || null,\n    title: getAttr(attrs, 'title'),\n    rel: getAttr(attrs, 'rel'),\n    target: getAttr(attrs, 'target'),\n    isExternal: href.startsWith('http'),\n  });\n}\n// Extract Images\nconst images = [];\nconst imgRegex = /<img\\s+([^>]+)>/gi;\nlet imgMatch;\nwhile ((imgMatch = imgRegex.exec(html)) !== null) {\n  const attrs = imgMatch[1];\n  images.push({\n    src: getAttr(attrs, 'src') || '',\n    alt: getAttr(attrs, 'alt') || '',\n    title: getAttr(attrs, 'title'),\n    width: getAttr(attrs, 'width'),\n    height: getAttr(attrs, 'height'),\n  });\n}\n// Extract Videos\nconst videos = [];\nconst videoRegex = /<video\\s+([^>]*)>.*?<\\/video>/gis;\nlet videoMatch;\nwhile ((videoMatch = videoRegex.exec(html)) !== null) {\n  const attrs = videoMatch[1]; // Fixed: Removed 'a' typo\n  const srcMatch = videoMatch[0].match(/<source[^>]*src=[\"']([^\"']+)[\"']/i);\n  videos.push({\n    type: 'video',\n    src: getAttr(attrs, 'src') || (srcMatch ? srcMatch[1] : ''),\n    poster: getAttr(attrs, 'poster')\n  });\n}\n// Extract YouTube/Vimeo embeds\nconst iframeRegex = /<iframe\\s+([^>]*src=[\"']([^\"']*(?:youtube|vimeo)[^\"']*)[\"'][^>]*)>/gi;\nlet iframeMatch;\nwhile ((iframeMatch = iframeRegex.exec(html)) !== null) {\n  videos.push({\n    type: 'embed',\n    src: iframeMatch[2]\n  });\n}\n// Extract Tables\nconst tables = [];\nconst tableRegex = /<table[^>]*>(.*?)<\\/table>/gis;\nlet tableMatch;\nwhile ((tableMatch = tableRegex.exec(html)) !== null) {\n  const headers = [];\n  const rows = [];\n  const tableContent = tableMatch[1];\n  \n  // Extract headers\n  const thRegex = /<th[^>]*>(.*?)<\\/th>/gis;\n  let thMatch;\n  while ((thMatch = thRegex.exec(tableContent)) !== null) {\n    headers.push(cleanText(thMatch[1]));\n  }\n  \n  // Extract rows\n  const trRegex = /<tr[^>]*>(.*?)<\\/tr>/gis;\n  let trMatch;\n  while ((trMatch = trRegex.exec(tableContent)) !== null) {\n    const cells = [];\n    const tdRegex = /<td[^>]*>(.*?)<\\/td>/gis;\n    let tdMatch;\n    while ((tdMatch = tdRegex.exec(trMatch[1])) !== null) {\n      cells.push(cleanText(tdMatch[1]));\n    }\n    if (cells.length > 0) rows.push(cells);\n  }\n  \n  if (headers.length > 0 || rows.length > 0) {\n    tables.push({ headers, rows });\n  }\n}\n// Extract Code Blocks\nconst codeBlocks = [];\nconst codeRegex = /<(?:pre|code)([^>]*)>(.*?)<\\/(?:pre|code)>/gis;\nlet codeMatch;\nwhile ((codeMatch = codeRegex.exec(html)) !== null) {\n  const text = codeMatch[2].replace(/<[^>]+>/g, '').trim();\n  if (text && text.length > 10) {\n    const className = getAttr(codeMatch[1], 'class') || '';\n    const languageMatch = className.match(/language-(\\w+)/);\n    codeBlocks.push({\n      language: languageMatch ? languageMatch[1] : null,\n      code: text\n    });\n  }\n}\n// Extract Structured Data (JSON-LD)\nconst structuredData = [];\nconst jsonLdRegex = /<script[^>]*type=[\"']application\\/ld\\+json[\"'][^>]*>(.*?)<\\/script>/gis;\nlet jsonLdMatch;\nwhile ((jsonLdMatch = jsonLdRegex.exec(html)) !== null) {\n  try {\n    const data = JSON.parse(jsonLdMatch[1]);\n    structuredData.push(data);\n  } catch (e) {\n    // Invalid JSON\n  }\n}\n// Extract main content body text\nlet bodyText = '';\nconst mainRegex = /<(?:main|article)[^>]*>(.*?)<\\/(?:main|article)>/is;\nconst mainMatch = html.match(mainRegex);\nif (mainMatch) {\n  bodyText = cleanText(mainMatch[1]);\n} else {\n  const bodyRegex = /<body[^>]*>(.*?)<\\/body>/is;\n  const bodyMatch = html.match(bodyRegex);\n  if (bodyMatch) {\n    bodyText = cleanText(bodyMatch[1]);\n  }\n}\n// Calculate content statistics\nconst allText = bodyText || cleanText(html);\nconst wordCount = allText.split(/\\s+/).filter(w => w.length > 0).length;\nconst charCount = allText.length;\n// Build final structured output\nconst structuredContent = {\n  metadata: metaInfo,\n  allMetaTags: allMetaTags,\n  headings: headings, // Fixed: Removed 's' typo\n  content: {\n    paragraphs: paragraphs,\n    lists: lists,\n    bodyText: bodyText,\n    fullText: allText\n  },\n  media: {\n    images: images,\n    videos: videos\n  },\n  links: {\n    all: links,\n    internal: links.filter(l => !l.isExternal),\n    external: links.filter(l => l.isExternal),\n    totalCount: links.length\n  },\n  tables: tables,\n  codeBlocks: codeBlocks,\n  structuredData: structuredData,\n  statistics: {\n    wordCount: wordCount,\n    characterCount: charCount,\n    paragraphCount: paragraphs.length,\n    headingCount: Object.values(headings).reduce((sum, arr) => sum + arr.length, 0),\n    imageCount: images.length,\n    linkCount: links.length,\n    h1Count: headings.h1.length,\n    h2Count: headings.h2.length,\n    h3Count: headings.h3.length // Fixed: Removed 's' typo\n  },\n  seo: {\n    hasTitleTag: !!metaInfo.title,\n    hasMetaDescription: !!metaInfo.description,\n    hasCanonical: !!metaInfo.canonical,\n    hasOgTags: !!(metaInfo.ogTitle || metaInfo.ogDescription),\n    titleLength: metaInfo.title.length,\n    descriptionLength: metaInfo.description.length,\n    hasH1: headings.h1.length > 0,\n    multipleH1: headings.h1.length > 1,\n    imagesWithoutAlt: images.filter(img => !img.alt).length\n  }, // Fixed: Removed 's' typo\n  extractedAt: new Date().toISOString()\n};\nreturn structuredContent;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1104,
+        -128
+      ],
+      "id": "a95b64ee-b66d-4613-9c99-e534c6072f9b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Company Data:\n{{ $json['Site Data'].toJsonString() }}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=## Objective\n- Your task is to analyze the given company data, and extract following details:\n  - A short overview (1 sentence summary)\n  - About Us section (short paragraph)\n  - Key Team Members – at least 2 names and their roles\n  - Client Industries – what type of clients or sectors they serve\n  - Regions/Locations they operate in\n  - AI or technology services\n  - Identify AI-related services/products.\n  - Suggest 3 actionable AI opportunities — practical ideas on how this company could use AI to enhance marketing, operations, or customer experience.\n\n## Instructions\n- Make sure to only include details from the data given to you\n- Provide all the specified details.\n- Regions must contain region/location only no other text.\n- In team members only add members that work here and have some title, do not include client's data as team member.\n- Always give 3 Team member and their role details (Use empty string if not found), But if team member are present in data providing detail is must.\n- Give 3 suggested opportunities and 3 identified_ai_services_or_products .\n- Avoid being lazy.\n## Output structure = JSON which is provided to you"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        368,
+        -272
+      ],
+      "id": "96946008-a410-4325-83db-a0792ceb9b08",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        -48
+      ],
+      "id": "40703997-d916-49d9-ac22-29b946e1d23c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "VjgJhpuhORZhWX4Y",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"overview\": \"\",\n  \"about_us\": \"\",\n  \"key_team_members\": [\n    {\n      \"name\": \"\",\n      \"role\": \"\"\n    },\n    {\n      \"name\": \"\",\n      \"role\": \"\"\n    }\n  ],\n  \"client_industries\": [\n    \"\"\n  ],\n  \"regions_operated\":\"\",\n  \"ai_or_technology_services\": [\n    \"\"\n  ],\n  \"identified_ai_services_or_products\": [\n    \"\",\n    \"\",\n    \"\"\n  ],\n  \"suggested_ai_opportunities\": [\n    \"\",\n    \"\",\n    \"\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        512,
+        -48
+      ],
+      "id": "3bd14027-53ed-4e1f-82fb-8879e37441aa",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1Hmv93vRVNFbTmX6FDmnAvmXvHdtDa3fs",
+          "mode": "list",
+          "cachedResultName": "Competitor Analysis E2M",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Hmv93vRVNFbTmX6FDmnAvmXvHdtDa3fs"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        928,
+        48
+      ],
+      "id": "27696a0b-505e-434f-8205-860d51776984",
+      "name": "Move to Drive Folder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "vPLGderxMWdYT3fN",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $('Copy Template').item.json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{Company Name}}",
+              "replaceText": "={{ $('On form submission').item.json['Competitor Name'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Current Date & Time}}",
+              "replaceText": "={{ $now.format(('dd-MM-yyyy hh:mm')) }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Member 1}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.key_team_members[0].name }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Member 2}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.key_team_members[1].name }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Member 3}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.key_team_members[2].name }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Role 1}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.key_team_members[0].role }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Role 2}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.key_team_members[1].role }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Role 3}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.key_team_members[2].role }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Website}}",
+              "replaceText": "={{ $('On form submission').item.json['Competitor Webiste'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{logo}}",
+              "replaceText": "=https://logo.clearbit.com/{{ $('On form submission').item.json['Competitor Webiste'].extractDomain() }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{regions}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.regions_operated }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{About Us}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.about_us }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Industry}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.client_industries[0] }}, {{ $('AI Agent').item.json.output.client_industries[1] }}, {{ $('AI Agent').item.json.output.client_industries[2] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Services 1}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.identified_ai_services_or_products[0] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Services 2}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.identified_ai_services_or_products[1] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Services 3}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.identified_ai_services_or_products[2] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{AI Opportunity 1}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.suggested_ai_opportunities[0] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{AI Opportunity 2}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.suggested_ai_opportunities[1] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{AI Opportunity 3}}",
+              "replaceText": "={{ $('AI Agent').item.json.output.suggested_ai_opportunities[2] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Keyword_summary}}",
+              "replaceText": "="
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Backlink}}",
+              "replaceText": "=Total Backlinks: {{ $json['Total Backlings'] }}\n\nTop Backlinks:\n{{ $json['Top Backlinks'] }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        96
+      ],
+      "id": "7fef0c7d-b708-4ff5-a804-9126eedcccf3",
+      "name": "Generate Report",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "eajK5MXyDFl6Swit",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1kpP_drwj3Wa3L5p3AvDcbNGers4oQMzJ8rGuh5e1bSI",
+          "mode": "list",
+          "cachedResultName": "E2M Competitors",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kpP_drwj3Wa3L5p3AvDcbNGers4oQMzJ8rGuh5e1bSI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kpP_drwj3Wa3L5p3AvDcbNGers4oQMzJ8rGuh5e1bSI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "TimeStamp": "={{ $now.format(\"dd/MM/yyyy hh:mm:ss\") }}",
+            "Report Link": "=https://docs.google.com/document/d/{{ $json.documentId }}",
+            "Title": "={{ $('Code in JavaScript').item.json.title }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Website",
+              "displayName": "Company Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Report Link",
+              "displayName": "Report Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TimeStamp",
+              "displayName": "TimeStamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1696,
+        -272
+      ],
+      "id": "53b9e0e6-e9ea-4a79-aa84-4a69688b0ecb",
+      "name": "Add Report Link to Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wnnUFtNRif0Y0g2s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Generate Report').item.json.documentId }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          },
+          "fileName": "={{ $('Code in JavaScript').item.json.title }}.pdf"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1856,
+        -272
+      ],
+      "id": "975a23c6-b822-492d-8445-2c2b324d98df",
+      "name": "Download PDF",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "vPLGderxMWdYT3fN",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "=vashishthsoni3110@gmail.com",
+        "subject": "Competitor Report Generated",
+        "message": "=Hello,<br><br>\nCompetitor Name: {{ $json.Title }} <br>\nReport Link: <a href=\"{{ $json['Report Link'] }}\">{{ $json.Title }}</a><br><br>\n\nDate & Time: {{ $json.TimeStamp }}<br><br>\n",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2016,
+        -272
+      ],
+      "id": "f3ab2d91-ce11-46ba-88bc-b4a21dc4cac1",
+      "name": "Send Report doc and PDF",
+      "webhookId": "3a261320-0070-4a58-b94e-6632a25aaf8e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "39gRKG8iWt8nGSMt",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Company Detail Form",
+        "height": 304,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1840,
+        -272
+      ],
+      "id": "6ad6658e-96ca-47af-9669-46bf787e7f7b",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1kpP_drwj3Wa3L5p3AvDcbNGers4oQMzJ8rGuh5e1bSI",
+          "mode": "list",
+          "cachedResultName": "E2M Competitors",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kpP_drwj3Wa3L5p3AvDcbNGers4oQMzJ8rGuh5e1bSI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kpP_drwj3Wa3L5p3AvDcbNGers4oQMzJ8rGuh5e1bSI/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1760,
+        384
+      ],
+      "id": "52791e86-4b9b-420a-a1af-f110817508b2",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "vPWBB4Kkk3pvqDxX",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0cef065a-c1df-4582-b56a-51e0829ebee6",
+              "name": "Company Website",
+              "value": "={{ $json['Company Website'].extractDomain() }}",
+              "type": "string"
+            },
+            {
+              "id": "77959900-7814-43f2-b580-4f5d4946886e",
+              "name": "Company Name",
+              "value": "={{ $json['Company Name'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1536,
+        384
+      ],
+      "id": "ceb2e143-ef9c-4065-8a64-c56f1f370800",
+      "name": "Edit Fields4"
+    },
+    {
+      "parameters": {
+        "url": "=https://{{ $json['Company Website'] }}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1328,
+        -128
+      ],
+      "id": "e82b5cdb-740a-4bfd-92a0-9c6d083e43fc",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "include": "specifiedFields",
+        "fieldsToInclude": "markdown",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        -816
+      ],
+      "id": "43739692-aee9-4427-9a91-560aee3da132",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.dataforseo.com/v3/keywords_data/google_ads/keywords_for_site/live",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Basic bXV4aWd5aGFAZGVuaXBsLm5ldDowNWRmZThmODE0NWE3NmVj=="
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=[\n  {\n    \"target\": \"apple.com\",\n    \"language_name\": \"English\",\n    \"location_name\": \"United States\",\n    \"limit\": 10\n  }\n]",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1520,
+        96
+      ],
+      "id": "42c9e7fd-1109-4e41-9fdc-41a484c5fc22",
+      "name": "Keywords Research",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=## Objective:\n- You are a competitor research assistant.You're given a list of URLs from a competitor’s website, identify and return only relevant internal links that are useful for competitor analysis.\n\n## Rules:\n- Include only **internal** links (same domain as the input site).\n- Include only pages that provide value for competitor insights, such as:\n  - product or service pages\n  - pricing, features, case studies\n  - resources, documentation, API pages\n  - about, team, or careers (if business insights are visible)\n- **Exclude** all irrelevant or utility links such as:\n  - login, signup, dashboard, contact, privacy policy, terms, cart, support, blog\n  - external links or social media\n  - scripts, CSS, image, or file links (.js, .css, .jpg, .png, .pdf, etc.)\n- Remove duplicates and fragments (like `#section`).\n\n\n## Output Format must be in json:\n{\n  \"URLs\":[\n    \"\",\n    \"\",\n    \"\",\n  ]\n}"
+            },
+            {
+              "content": "=Competitor Website: \nLink Endpoints:{{ $('On form submission').item.json['Competitor Webiste'] }}\n{{ $json.Links.toJsonString() }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        -128
+      ],
+      "id": "513ab892-ad4f-427c-be98-ee7d30bdd1db",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "8CwmMCeyfC9DwDIs",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e507970d-6416-46d6-a766-de5be7833d67",
+              "name": "Links",
+              "value": "={{ $json.links.all }}",
+              "type": "array"
+            },
+            {
+              "id": "09ec12db-2631-47da-851e-e8bffcdef5bf",
+              "name": "headings",
+              "value": "={{ $json.headings }}",
+              "type": "object"
+            },
+            {
+              "id": "5bebf328-bc5b-4680-99b8-8a691243a934",
+              "name": "content",
+              "value": "={{ $json.content }}",
+              "type": "object"
+            },
+            {
+              "id": "a5b5c927-1255-4c72-aa74-d09646ef8eda",
+              "name": "seo",
+              "value": "={{ $json.seo }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -880,
+        -128
+      ],
+      "id": "d3bbde87-e309-4876-b27d-88abd116b3e6",
+      "name": "Set Extracted Data"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output[0].content[0].text.URLs",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        -128
+      ],
+      "id": "60c05b4e-3af7-4a80-b520-33d4bc3614e4",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -80,
+        -128
+      ],
+      "id": "8b6d73d7-50d2-454f-8b43-0a1fe0b8d258",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json['output[0].content[0].text.URLs'] }}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        144,
+        -80
+      ],
+      "id": "6dce843d-1ad6-4e69-96be-e341f8b1125b",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "Site Data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        144,
+        -272
+      ],
+      "id": "256d35b1-0e98-424b-b09a-f1ac3ad8e375",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "actorId": {
+          "__rl": true,
+          "value": "TMVSmdgr57tzAHwYv",
+          "mode": "id"
+        },
+        "customBody": "={\n    \"include_backlinks\": true,\n    \"include_broken_links\": false,\n    \"include_competitors\": false,\n    \"include_keywords\": false,\n    \"include_keywords_difficulty\": false,\n    \"include_keywords_ranking\": false,\n    \"include_serp\": false,\n    \"include_top_websites\": false,\n    \"include_traffic\": false,\n    \"include_web_authority\": false,\n    \"url\": \"{{ $('Set Domain and Name').item.json['Company Website'] }}\"\n}",
+        "timeout": {}
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        704,
+        -272
+      ],
+      "id": "b10d6523-0410-417d-8dbb-0276c91c2296",
+      "name": "Run an Actor1",
+      "credentials": {
+        "apifyApi": {
+          "id": "gdz2bS6DAi9V46uT",
+          "name": "Apify account Default"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Datasets",
+        "datasetId": "={{ $json.defaultDatasetId }}"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -272
+      ],
+      "id": "d15aadc8-e913-4e3b-ad65-e527afa0f87a",
+      "name": "Get dataset items1",
+      "credentials": {
+        "apifyApi": {
+          "id": "gdz2bS6DAi9V46uT",
+          "name": "Apify account Default"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0cef065a-c1df-4582-b56a-51e0829ebee6",
+              "name": "Company Website",
+              "value": "={{ $json['Competitor Webiste'].extractDomain() }}",
+              "type": "string"
+            },
+            {
+              "id": "77959900-7814-43f2-b580-4f5d4946886e",
+              "name": "Company Name",
+              "value": "={{ $json['Competitor Name'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1536,
+        -128
+      ],
+      "id": "3d1a8a7e-8bc7-45f9-8e66-dc65f3a8a7a2",
+      "name": "Set Domain and Name"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9259e964-deeb-4b7e-938a-50bb7b5eb632",
+              "name": "Total Backlings",
+              "value": "={{ $json.backlink_check.backlinks }}",
+              "type": "string"
+            },
+            {
+              "id": "6fc06d1b-2c07-40e5-8abf-3bc9c794c2ea",
+              "name": "Top Backlinks",
+              "value": "=Backlink 1:\n  Title: {{ $json.top_backlinks[0].title }}\n  Anchor: {{ $json.top_backlinks[0].anchor }}\n  Domain Rating: {{ $json.top_backlinks[0].domainRating }}\n  URLFrom: {{ $json.top_backlinks[0].urlFrom }}\n  URLTo: {{ $json.top_backlinks[0].urlTo }}\n\nBacklink 2:\n  Title: {{ $json.top_backlinks[1].title }}\n  Anchor: {{ $json.top_backlinks[1].anchor }}\n  Domain Rating: {{ $json.top_backlinks[1].domainRating }}\n  URLFrom: {{ $json.top_backlinks[1].urlFrom }}\n  URLTo: {{ $json.top_backlinks[1].urlTo }}\n\nBacklink 3:\n  Title: {{ $json.top_backlinks[2].title }}\n  Anchor: {{ $json.top_backlinks[2].anchor }}\n  Domain Rating: {{ $json.top_backlinks[2].domainRating }}\n  URLFrom: {{ $json.top_backlinks[2].urlFrom }}\n  URLTo: {{ $json.top_backlinks[2].urlTo }}\n\nBacklink 4:\n  Title: {{ $json.top_backlinks[3].title }}\n  Anchor: {{ $json.top_backlinks[3].anchor }}\n  Domain Rating: {{ $json.top_backlinks[3].domainRating }}\n  URLFrom: {{ $json.top_backlinks[3].urlFrom }}\n  URLTo: {{ $json.top_backlinks[3].urlTo }}\n\nBacklink 5:\n  Title: {{ $json.top_backlinks[4].title }}\n  Anchor: {{ $json.top_backlinks[4].anchor }}\n  Domain Rating: {{ $json.top_backlinks[4].domainRating }}\n  URLFrom: {{ $json.top_backlinks[4].urlFrom }}\n  URLTo: {{ $json.top_backlinks[4].urlTo }}\n  ",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        -272
+      ],
+      "id": "398ed215-06f0-4368-a3dc-95c57083ac0b",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "multipart/related; boundary=foo_bar_baz",
+        "body": "=--foo_bar_baz\nContent-Type: application/json; charset=UTF-8\n\n{\n  \"name\": \"My HTML Report\",\n  \"mimeType\": \"application/vnd.google-apps.document\"\n}\n\n--foo_bar_baz\nContent-Type: text/html; charset=UTF-8\n\n{{ $json.html }}\n\n--foo_bar_baz--\n",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1504,
+        -272
+      ],
+      "id": "9ffd763c-1791-4346-944c-924bf73d07ee",
+      "name": "HTML to DOC",
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "WKaloaUGxEJ2XPXA",
+          "name": "Google account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{ $json.top_backlinks }}"
+            },
+            {
+              "role": "system",
+              "content": "=##Objective:\n- You are an expert SEO analyst.You're given backlink data of a competitor in JSON format.  Your job is to analyze the backlinks and generate insights for a competitor SEO report.\n\n## Instructions:\n1. Identify overall backlink quality and authority (based on domainRating and diversity of referring domains).\n2. Summarize link types (blogs, news, directories, .edu/.gov if any).\n3. Detect potential backlink strategies used (guest posts, partnerships, content mentions, etc.).\n4. Highlight any strong referring domains or patterns.\n5. Select the top 10 backlinks by domainRating and list them clearly.\n\nReturn the final output in **structured JSON** only, like this:\n{\n  \"summary\": \"Short 3-5 sentence overview of backlink profile, overall strength, and strategy.\",\n  \"top5Backlinks\": \"URL FRom: , URLTO:, Achor: ,DomainRating: \n  \"recommendations\": \"Specific actionable recommendations for outranking or replicating their backlink strategy\"\n}\n\nBe concise, strategic, and practical. Avoid generic SEO advice. Focus on data-driven competitor insight."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        1856,
+        112
+      ],
+      "id": "00914a67-a776-4510-be5e-9fb79686d343",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "VjgJhpuhORZhWX4Y",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=## Objective:\n- Generate HTML Competitor Analysis Report in the same format as given to you in example\n\n## Instructions:\n- Do not remove or reduce data. Put all the data provided to you in proper format.\n- Make sure to use headings, bold and italic text for proper formatting.\n- Only output html not fluffy and unnecessary text.\n"
+            },
+            {
+              "content": "=Website Data:\n\nTotal Backlink:\n{{ $json['Total Backlings'] }}\nTop Backlinks:\n{{ $json['Top Backlinks'] }}\n\n{{ $('AI Agent').item.json.output.toJsonString() }}\n"
+            },
+            {
+              "role": "assistant",
+              "content": "<html>\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Competitor Analysis Report – Sparktoro</title>\n    <style>\n      body { font-family: Arial, sans-serif; color: #222; line-height: 1.5; }\n      h1, h2, h3 { color: #111; margin-top: 24px; }\n      h1 { font-size: 26px; }\n      h2 { font-size: 20px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }\n      table { border-collapse: collapse; width: 100%; margin-top: 8px; }\n      table, th, td { border: 1px solid #ddd; }\n      th, td { padding: 8px; text-align: left; vertical-align: top; }\n      th { background: #f4f4f4; font-weight: bold; }\n      a { color: #1155cc; text-decoration: none; }\n      img.logo { max-height: 60px; margin-top: 8px; }\n      .section { margin-bottom: 24px; }\n    </style>\n  </head>\n  <body>\n\n    <h1>Competitor Analysis Report – Sparktoro</h1>\n    <p><strong>Date Generated:</strong> 04-11-2025 07:21</p>\n\n    <div class=\"section\">\n      <h2>Company Overview</h2>\n      <p><strong>Name:</strong> Sparktoro</p>\n      <p><strong>Website:</strong> <a href=\"https://www.sparktoro.com\">https://www.sparktoro.com</a></p>\n      <p><strong>Logo:</strong><br>\n        <img src=\"https://logo.clearbit.com/www.sparktoro.com\" alt=\"Sparktoro Logo\" class=\"logo\">\n      </p>\n      <p><strong>Regions:</strong> United States</p>\n    </div>\n\n    <div class=\"section\">\n      <h2>About the Company</h2>\n      <p>\n        SparkToro is a software company founded by Casey Henry and Rand Fishkin in Washington State, USA,\n        with a mission to make high-quality audience and market research accessible to everyone,\n        helping organizations identify where their audience spends time and who influences them\n        to enable better marketing strategies.\n      </p>\n    </div>\n\n    <div class=\"section\">\n      <h2>Key Team Members</h2>\n      <table>\n        <tr><th>Name</th><th>Role</th></tr>\n        <tr><td>Rand Fishkin</td><td>CEO, Co-Founder</td></tr>\n        <tr><td>Casey Henry</td><td>CTO, Co-Founder</td></tr>\n        <tr><td>Amanda Natividad</td><td>VP of Marketing</td></tr>\n      </table>\n    </div>\n\n    <div class=\"section\">\n      <h2>Client Industries</h2>\n      <p>Content marketers, SEO specialists, Public relations professionals</p>\n    </div>\n\n    <div class=\"section\">\n      <h2>AI Services Identified</h2>\n      <ul>\n        <li>Conversational Queries feature that uses prompting magic with ChatGPT to describe target audiences beyond keywords and bio terms.</li>\n        <li>Audience research leveraging anonymized clickstream, SERPs, and social profile data to extract audience behavior and demographics.</li>\n        <li>Data-backed persona creation based on gender, age, education, skills, interests, and other demographics.</li>\n      </ul>\n    </div>\n\n    <div class=\"section\">\n      <h2>AI Opportunities (Recommendations)</h2>\n      <ul>\n        <li>Implement AI-driven personalized marketing campaign recommendations using audience behavior and demographics to increase engagement and conversion rates.</li>\n        <li>Develop an AI-powered insights automation tool that summarizes audience research reports and highlights key actionable trends for marketers.</li>\n        <li>Create an AI chatbot assistant integrated into SparkToro's platform to help users formulate better search queries and interpret complex audience data efficiently.</li>\n      </ul>\n    </div>\n\n    <div class=\"section\">\n      <h2>Competitor Keyword Analysis Summary</h2>\n      <p><em>(Keyword - Volume - CPC - Competition)</em></p>\n    </div>\n\n    <div class=\"section\">\n      <h2>Competitor Backlink Data</h2>\n      <p><strong>Total Backlinks:</strong> 72,554</p>\n      <table>\n        <tr><th>#</th><th>Title</th><th>Anchor</th><th>Domain Rating</th><th>URL From</th><th>URL To</th></tr>\n        <tr>\n          <td>1</td>\n          <td>TLDR - A Byte Sized Daily Tech Newsletter</td>\n          <td>The Case for Zero-Click Content in a Zero-Trust Ecosystem (4 minute read)</td>\n          <td>68</td>\n          <td><a href=\"https://tldr.tech/\">https://tldr.tech/</a></td>\n          <td><a href=\"https://sparktoro.com/blog/the-case-for-zero-click-content-in-a-zero-trust-ecosystem/\">Link</a></td>\n        </tr>\n        <tr>\n          <td>2</td>\n          <td>What a decade in SEO taught me about keyword research that works</td>\n          <td>Source</td>\n          <td>93</td>\n          <td><a href=\"https://blog.hubspot.com/marketing/how-to-do-keyword-research-ht\">https://blog.hubspot.com/marketing/how-to-do-keyword-research-ht</a></td>\n          <td><a href=\"https://sparktoro.com/blog/new-research-google-search-grew-20-in-2024-receives-373x-more-searches-than-chatgpt/\">Link</a></td>\n        </tr>\n        <tr>\n          <td>3</td>\n          <td>13 Best SEO Tools for Agencies (My 2025 Stack) | Rankability Blog</td>\n          <td>Image Source</td>\n          <td>71</td>\n          <td><a href=\"https://www.rankability.com/blog/best-seo-tools-for-agencies/\">https://www.rankability.com/blog/best-seo-tools-for-agencies/</a></td>\n          <td><a href=\"https://sparktoro.com/blog/last-day-moz-first-day-sparktoro/\">Link</a></td>\n        </tr>\n        <tr>\n          <td>4</td>\n          <td>What Is SEO Marketing? Guide to SEO Best Practices</td>\n          <td>52.65% of Google searches</td>\n          <td>83</td>\n          <td><a href=\"https://www.ama.org/marketing-news/what-is-seo-marketing/\">https://www.ama.org/marketing-news/what-is-seo-marketing/</a></td>\n          <td><a href=\"https://sparktoro.com/blog/new-research-we-analyzed-332-million-queries-over-21-months-to-uncover-never-before-published-data-on-how-people-use-google/\">Link</a></td>\n        </tr>\n        <tr>\n          <td>5</td>\n          <td>Free Competitor Analysis Tool: Analyze Your SEO & PPC Rivals</td>\n          <td>SparkToro</td>\n          <td>90</td>\n          <td><a href=\"https://backlinko.com/tools/competitor-analysis\">https://backlinko.com/tools/competitor-analysis</a></td>\n          <td><a href=\"https://sparktoro.com/\">Link</a></td>\n        </tr>\n      </table>\n    </div>\n\n    <div class=\"section\">\n      <h2>Report Generated At</h2>\n      <p>04-11-2025 07:21</p>\n    </div>\n\n  </body>\n</html>"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        -272
+      ],
+      "id": "65cce685-66fa-42e8-8e79-346b6e836bd1",
+      "name": "Message a model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "8CwmMCeyfC9DwDIs",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Add Report Link to Sheet": [
+      {
+        "json": {
+          "TimeStamp": "04/11/2025 02:51:25",
+          "Report Link": "https://docs.google.com/document/d/1k3tTwKEcHMFftpNXEI4wSlNVfr7tHKhQ8kMRKIOgLeA",
+          "Title": "E2M Solutions"
+        }
+      }
+    ],
+    "Run an Actor": [
+      {
+        "json": {
+          "id": "b0JDGg0ntuULi7ieQ",
+          "actId": "aYG0l9s7dbB7j3gbS",
+          "userId": "6sTVwfc6YUdlqEzpE",
+          "startedAt": "2025-11-04T10:30:57.870Z",
+          "finishedAt": "2025-11-04T10:32:07.831Z",
+          "status": "SUCCEEDED",
+          "statusMessage": "Finished! Total 8 requests: 8 succeeded, 0 failed.",
+          "isStatusMessageTerminal": true,
+          "meta": {
+            "origin": "API",
+            "userAgent": "axios/1.12.0"
+          },
+          "stats": {
+            "inputBodyLen": 1933,
+            "migrationCount": 0,
+            "rebootCount": 0,
+            "restartCount": 0,
+            "durationMillis": 69812,
+            "resurrectCount": 0,
+            "runTimeSecs": 69.812,
+            "metamorph": 0,
+            "computeUnits": 0.1551377777777778,
+            "memAvgBytes": 1857647073.1556466,
+            "memMaxBytes": 2313187328,
+            "memCurrentBytes": 628068352,
+            "cpuAvgUsage": 98.27306902395709,
+            "cpuMaxUsage": 461.5618860992039,
+            "cpuCurrentUsage": 67.539388549194,
+            "netRxBytes": 16699843,
+            "netTxBytes": 832318
+          },
+          "options": {
+            "build": "0.3.70",
+            "timeoutSecs": 360000,
+            "memoryMbytes": 8192,
+            "restartOnError": true,
+            "diskMbytes": 16384
+          },
+          "buildId": "93j50PVBGjCONv5Cj",
+          "exitCode": 0,
+          "defaultKeyValueStoreId": "FbFFnW2a7dnYzMFry",
+          "defaultDatasetId": "FXgN1EfDesPsROPMf",
+          "defaultRequestQueueId": "CsSEd7bAeZcsGhOGI",
+          "platformUsageBillingModel": "USER",
+          "integrationTracking": {
+            "platform": "n8n",
+            "appId": null,
+            "isAiTool": false
+          },
+          "generalAccess": "FOLLOW_USER_SETTING",
+          "buildNumber": "0.3.70",
+          "containerUrl": "https://bmptaxwdf0gc.runs.apify.net",
+          "usage": {
+            "ACTOR_COMPUTE_UNITS": 0.1551377777777778,
+            "DATASET_READS": 0,
+            "DATASET_WRITES": 8,
+            "KEY_VALUE_STORE_READS": 3,
+            "KEY_VALUE_STORE_WRITES": 6,
+            "KEY_VALUE_STORE_LISTS": 0,
+            "REQUEST_QUEUE_READS": 68,
+            "REQUEST_QUEUE_WRITES": 16,
+            "DATA_TRANSFER_INTERNAL_GBYTES": 0.012459512799978256,
+            "DATA_TRANSFER_EXTERNAL_GBYTES": 0.0007250187918543816,
+            "PROXY_RESIDENTIAL_TRANSFER_GBYTES": 0,
+            "PROXY_SERPS": 0
+          },
+          "usageTotalUsd": 0.04825631273170313,
+          "usageUsd": {
+            "ACTOR_COMPUTE_UNITS": 0.04654133333333334,
+            "DATASET_READS": 0,
+            "DATASET_WRITES": 0.00004,
+            "KEY_VALUE_STORE_READS": 0.000015000000000000002,
+            "KEY_VALUE_STORE_WRITES": 0.00030000000000000003,
+            "KEY_VALUE_STORE_LISTS": 0,
+            "REQUEST_QUEUE_READS": 0.000272,
+            "REQUEST_QUEUE_WRITES": 0.00032,
+            "DATA_TRANSFER_INTERNAL_GBYTES": 0.0006229756399989128,
+            "DATA_TRANSFER_EXTERNAL_GBYTES": 0.00014500375837087632,
+            "PROXY_RESIDENTIAL_TRANSFER_GBYTES": 0,
+            "PROXY_SERPS": 0
+          },
+          "consoleUrl": "https://console.apify.com/view/runs/b0JDGg0ntuULi7ieQ"
+        }
+      }
+    ],
+    "Move to Drive Folder": [
+      {
+        "json": {
+          "kind": "drive#file",
+          "id": "1sxsJle1DSVTHZ5Y_OcykKJfw6W1uhl0h3nDCszW12II",
+          "name": "Sparktoro-04-11-2025-07-20-57",
+          "mimeType": "application/vnd.google-apps.document"
+        }
+      }
+    ],
+    "Generate Report": [
+      {
+        "json": {
+          "occurrencesChanged": 2,
+          "documentId": "1sxsJle1DSVTHZ5Y_OcykKJfw6W1uhl0h3nDCszW12II"
+        }
+      }
+    ],
+    "On form submission": [
+      {
+        "json": {
+          "Competitor Name": "Sparktoro",
+          "Competitor Webiste": "https://www.sparktoro.com",
+          "submittedAt": "2025-11-04T15:15:14.827+05:30",
+          "formMode": "test"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Set Domain and Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run an Actor": {
+      "main": [
+        [
+          {
+            "node": "Get dataset items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get dataset items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Set Extracted Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Run an Actor1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move to Drive Folder": {
+      "main": [
+        []
+      ]
+    },
+    "Generate Report": {
+      "main": [
+        []
+      ]
+    },
+    "Add Report Link to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Download PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download PDF": {
+      "main": [
+        [
+          {
+            "node": "Send Report doc and PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        []
+      ]
+    },
+    "Keywords Research": {
+      "main": [
+        []
+      ]
+    },
+    "Set Extracted Data": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run an Actor1": {
+      "main": [
+        [
+          {
+            "node": "Get dataset items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get dataset items1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Domain and Name": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Message a model2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML to DOC": {
+      "main": [
+        [
+          {
+            "node": "Add Report Link to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model2": {
+      "main": [
+        [
+          {
+            "node": "HTML to DOC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1a0c6416-e082-4209-81de-93a845d7018d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "38127e08003524187bf03489efe2972b1b08413d8ebc0284d60accafaa06ab54"
+  },
+  "id": "UuieItPvJ24gZQZr",
+  "tags": []
+}
